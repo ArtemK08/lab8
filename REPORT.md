@@ -21,7 +21,10 @@
 *
 
 
-*![Дані в таблиці]<img width="773" height="456" alt="image" src="https://github.com/user-attachments/assets/026dbb23-3ce7-4454-86d8-e0039f149a35" />
+*![Дані в таблиці] <img width="422" height="445" alt="image" src="https://github.com/user-attachments/assets/846eb1ab-65fd-4d4c-83d6-273b2b1521e6" />
+
+
+<img width="773" height="456" alt="image" src="https://github.com/user-attachments/assets/026dbb23-3ce7-4454-86d8-e0039f149a35" />
 *
 
 
@@ -29,7 +32,7 @@
 
 *Вкажіть номер вашого варіанту та дайте розгорнуту відповідь на контрольне запитання.*
 
-**Мій варіант:** `(вставте номер вашого варіанту)`
+**Мій варіант:** `Варіант 4`
 
 **Питання:** `(вставте текст контрольного запитання)`
 
