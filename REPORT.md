@@ -17,7 +17,8 @@
 
 **(приклад)** (Замість капібар та панд продемонструйте скріншот з терміналу та скріншот з БД)
 
-*![Результат виконання скрипта](https://www.shutterstock.com/image-vector/seamless-pattern-cute-summer-capybaras-600nw-2631984135.jpg?text=Вставте+скріншот+терміналу+тут)*
+*![Результат виконання скрипта]<img width="766" height="493" alt="image" src="https://github.com/user-attachments/assets/0f431c5f-b08e-431e-99be-671371f2d8f3" />
+*
 
 
 *![Дані в таблиці]<img width="773" height="456" alt="image" src="https://github.com/user-attachments/assets/026dbb23-3ce7-4454-86d8-e0039f149a35" />
