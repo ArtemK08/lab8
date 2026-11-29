@@ -20,7 +20,8 @@
 *![Результат виконання скрипта](https://www.shutterstock.com/image-vector/seamless-pattern-cute-summer-capybaras-600nw-2631984135.jpg?text=Вставте+скріншот+терміналу+тут)*
 
 
-*![Дані в таблиці]cars*
+*![Дані в таблиці]<img width="773" height="456" alt="image" src="https://github.com/user-attachments/assets/026dbb23-3ce7-4454-86d8-e0039f149a35" />
+*
 
 
 ### 2. Контрольне запитання
