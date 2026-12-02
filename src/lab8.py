@@ -1,115 +1,95 @@
-import psycopg2
+import sqlite3
 import os
 
-# --- DANGER ZONE ---
-# PASSWORD stored in plain text. This is not secure.
-# In a real-world application, use environment variables
-# or a secret management service.
-# For this lab, you can set an environment variable:
-# export DB_PASSWORD='your_password'
-# --- /DANGER ZONE ---
+# Шлях до файлу бази даних поруч із поточним скриптом
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, "autosalon.db")
 
-# --- STUDENT TODO: ---
-# 1. Replace 'your_database' with the name of your database
-# 2. Replace 'your_user' with your database username (often 'postgres')
-# 3. Replace 'your_password' with your database password
-# 4. Replace 'your_host' with your database host (usually 'localhost')
-# 5. Replace 'your_port' with your database port (usually '5432' for PostgreSQL)
-
-DB_NAME = "your_database"
-DB_USER = "postgres"
-DB_PASS = os.getenv("DB_PASSWORD", "your_password") # Fallback to insecure default
-DB_HOST = "localhost"
-DB_PORT = "5432"
 
 def main():
-    """
-    Main function to connect to the database and perform operations.
-    Students should modify this function to complete their lab assignments.
-    """
-    conn = None  # Initialize conn to None
+    conn = None
     try:
-        # Establish the connection
-        conn = psycopg2.connect(
-            database=DB_NAME,
-            user=DB_USER,
-            password=DB_PASS,
-            host=DB_HOST,
-            port=DB_PORT
-        )
-        print("Database connected successfully")
+        # Встановлення з'єднання з бази даних «Автосалон» 
+        conn = sqlite3.connect(DB_PATH)
+        print(f"Успішно підключено до бази даних: {DB_PATH}")
         cur = conn.cursor()
 
-        # --- STUDENT TODO: Task 3 - Create Table ---
-        # Write your SQL query to create a table.
-        # Example for 'students' table:
-        # create_table_query = """
-        # CREATE TABLE IF NOT EXISTS students (
-        #     id SERIAL PRIMARY KEY,
-        #     name VARCHAR(100) NOT NULL,
-        #     age INTEGER,
-        #     admission_date DATE
-        # );
-        # """
-        # cur.execute(create_table_query)
-        # conn.commit()
-        # print("Table 'students' created successfully.")
+        # Очищення таблиць перед демонстрацією, щоб при повторних запусках дані не дублювались
+        cur.execute("DROP TABLE IF EXISTS cars;")
 
-        # --- STUDENT TODO: Task 4 - Insert Data ---
-        # Write your SQL query to insert data.
-        # Use executemany for multiple inserts.
-        # Example for 'students' table:
-        # insert_query = "INSERT INTO students (name, age, admission_date) VALUES (%s, %s, %s);"
-        # student_data = [
-        #     ('John Doe', 20, '2023-09-01'),
-        #     ('Jane Smith', 22, '2022-09-01'),
-        #     ('Alice Johnson', 19, '2024-09-01'),
-        #     ('Bob Williams', 21, '2023-09-01'),
-        #     ('Anna Brown', 20, '2022-09-01')
-        # ]
-        # cur.executemany(insert_query, student_data)
-        # conn.commit()
-        # print(f"{cur.rowcount} records inserted successfully.")
+        # Створення таблиці cars з різними типами даних та PRIMARY KEY
+        create_table_query = """
+        CREATE TABLE IF NOT EXISTS cars (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            brand VARCHAR(100) NOT NULL,
+            model VARCHAR(100) NOT NULL,
+            release_year INTEGER NOT NULL,
+            price REAL NOT NULL
+        );
+        """
+        cur.execute(create_table_query)
+        conn.commit()
+        print("Таблицю 'cars' успішно створено.\n")
 
-        # --- STUDENT TODO: Task 5 - Update Data ---
-        # Write your SQL query to update data.
-        # Example for 'students' table:
-        # update_query = "UPDATE students SET age = 21 WHERE name = 'John Doe';"
-        # cur.execute(update_query)
-        # conn.commit()
-        # print(f"{cur.rowcount} record(s) updated successfully.")
+        # Вставка 5 рядків даних
+        insert_query = """
+        INSERT INTO cars (brand, model, release_year, price)
+        VALUES (?, ?, ?, ?);
+        """
+        cars_data = [
+            ("Ford", "Escape Titanium", 2020, 21500.00),
+            ("Hyundai", "Tucson Limited", 2021, 25800.00),
+            ("Toyota", "Camry", 2022, 29400.00),
+            ("Volkswagen", "Tiguan", 2019, 19200.00),
+            ("Audi", "Q5", 2023, 44500.00),
+            ("BMW", "X3", 2018, 24000.00)
+        ]
+        cur.executemany(insert_query, cars_data)
+        conn.commit()
+        print(f"Додано записів: {cur.rowcount}\n")
 
-        # --- STUDENT TODO: Task 6 - Delete Data ---
-        # Write your SQL query to delete data.
-        # Example for 'students' table:
-        # delete_query = "DELETE FROM students WHERE name = 'Jane Smith';"
-        # cur.execute(delete_query)
-        # conn.commit()
-        # print(f"{cur.rowcount} record(s) deleted successfully.")
+        # Допоміжна функція для виведення поточного стану таблиці
+        def print_cars(title, rows):
+            print(f"--- {title} ---")
+            for row in rows:
+                print(f"ID: {row[0]} | {row[1]} {row[2]} | Рік: {row[3]} | Ціна: ${row[4]:,.2f}")
+            print("-" * 55 + "\n")
 
-        # --- STUDENT TODO: Task 7 - Select Data ---
-        # Write your SQL query to select data.
-        # Fetch and print the results.
-        # Example for 'students' table:
-        # select_query = "SELECT * FROM students ORDER BY age DESC;"
-        # cur.execute(select_query)
-        # records = cur.fetchall()
-        # print("\n--- Student Records ---")
-        # for record in records:
-        #     print(f"ID: {record[0]}, Name: {record[1]}, Age: {record[2]}, Admission Date: {record[3]}")
-        # print("-----------------------\n")
+        #  Вибірка всіх даних з таблиці
+        cur.execute("SELECT * FROM cars;")
+        print_cars("Усі автомобілі в автосалоні", cur.fetchall())
 
-        # Remember to close the cursor
+        #  Оновлення даних за умовою (знижка на Ford Escape)
+        update_query = "UPDATE cars SET price = ? WHERE brand = ? AND model = ?;"
+        cur.execute(update_query, (20500.00, "Ford", "Escape Titanium"))
+        conn.commit()
+        print(f"Оновлено ціну для Ford Escape (змінено рядків: {cur.rowcount}).")
+
+        #  Видалення даних за умовою (видаляємо авто старіші за 2019 рік)
+        delete_query = "DELETE FROM cars WHERE release_year < ?;"
+        cur.execute(delete_query, (2019,))
+        conn.commit()
+        print(f"Видалено застарілі моделі до 2019 року (видалено рядків: {cur.rowcount}).\n")
+
+        #  Вибірка за умовою та сортування за ціною за зростанням
+        select_filtered_query = """
+        SELECT * FROM cars
+        WHERE release_year >= ?
+        ORDER BY price ASC;
+        """
+        cur.execute(select_filtered_query, (2020,))
+        print_cars("Автомобілі від 2020 року (відсортовані за ціною)", cur.fetchall())
+
         cur.close()
 
-    except (Exception, psycopg2.DatabaseError) as error:
-        print(f"Error while connecting to PostgreSQL: {error}")
+    except sqlite3.Error as error:
+        print(f"Помилка при роботі з SQLite: {error}")
 
     finally:
-        # Ensure the connection is closed
         if conn is not None:
             conn.close()
-            print("Database connection closed.")
+            print("З'єднання з базою даних закрито.")
+
 
 if __name__ == "__main__":
     main()
